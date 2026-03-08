@@ -1,0 +1,49 @@
+services:
+  frontend:
+    container_name: frontend_server
+    build: ./frontend
+    environment:
+      - REACT_APP_BACKEND_URL=http://192.168.222.158:8080
+
+  backend:
+    container_name: backend_server
+    build: ./backend
+    environment:
+      - PORT=8080
+      - REDIS_HOST=redis
+      - POSTGRES_HOST=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DATABASE=postgres
+      - REQUEST_ORIGIN=http://192.168.222.158:5000
+    depends_on:
+      - redis
+      - postgres
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis-data:/data
+
+  postgres:
+    image: postgres:14-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  redis-data:
+  postgres-data:
